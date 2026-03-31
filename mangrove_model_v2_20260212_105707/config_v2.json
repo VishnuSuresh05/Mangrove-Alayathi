@@ -1,0 +1,15 @@
+{
+    "timestamp": "20260212_105707",
+    "band_mode": "all",
+    "add_indices": true,
+    "out_bands": 9,
+    "class_weights": {
+        "0": 1.025974025974026,
+        "1": 0.9753086419753086
+    },
+    "train_samples": 632,
+    "val_samples": 91,
+    "test_samples": 181,
+    "test_auc": 0.772238514173998,
+    "final_val_auc": 0.8186653852462769
+}

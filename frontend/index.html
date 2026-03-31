@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alaiyathi — Mangrove Detection Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ── Design tokens ───────────────────────────────────────────────── */
+    :root {
+      --teal: oklch(84.9% 0.13 196);
+      --teal-dark: oklch(50% 0.13 196);
+      --teal-deep: oklch(32% 0.09 196);
+      --teal-glass: oklch(84.9% 0.13 196 / 0.12);
+      --teal-glow: oklch(84.9% 0.13 196 / 0.35);
+      --slate-100: oklch(96.3% 0.006 248);
+      --slate-200: oklch(92% 0.008 248);
+      --slate-400: oklch(65.5% 0.018 248);
+      --slate-600: oklch(48% 0.018 248);
+      --slate-800: oklch(26% 0.014 248);
+      --slate-900: oklch(16% 0.010 248);
+      --white: #ffffff;
+      --bg: oklch(13% 0.012 220);
+      --surface: oklch(17% 0.012 220);
+      --surface-2: oklch(21% 0.010 220);
+      --border: oklch(28% 0.012 220);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --r-sm: 8px;
+      --r-md: 14px;
+      --r-lg: 20px;
+      --shadow-card: 0 4px 24px oklch(0% 0 0 / 0.35);
+      --shadow-glow: 0 0 40px var(--teal-glow);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--slate-100);
+      font-family: var(--font-body);
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient background ──────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 10% 20%, oklch(32% 0.09 196 / 0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 90% 80%, oklch(30% 0.10 160 / 0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 60% at 50% 100%, oklch(20% 0.06 220 / 0.25) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ── Layout ──────────────────────────────────────────────────────── */
+    .page {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header / Nav ────────────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 48px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: oklch(13% 0.012 220 / 0.80);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0px;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 24px var(--teal-glow);
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--slate-400);
+      letter-spacing: 0.04em;
+      font-style: italic;
+    }
+
+    .header-right {
+      text-align: right;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--slate-400);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-right strong {
+      color: var(--slate-100);
+      display: block;
+      font-weight: 500;
+    }
+
+    /* ── Hero ────────────────────────────────────────────────────────── */
+    .hero {
+      max-width: 860px;
+      margin: 72px auto 0;
+      padding: 0 32px 48px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--teal);
+      border: 1px solid var(--teal-glass);
+      background: var(--teal-glass);
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.7);
+      }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      margin-bottom: 20px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--teal);
+      text-shadow: 0 0 32px var(--teal-glow);
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: var(--slate-400);
+      max-width: 640px;
+      margin: 0 auto 40px;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      color: var(--teal);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--slate-400);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Divider ─────────────────────────────────────────────────────── */
+    .section-divider {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border) 30%, var(--border) 70%, transparent);
+    }
+
+    /* ── Main workspace ──────────────────────────────────────────────── */
+    .workspace {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 56px 32px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding: 18px 20px;
+      }
+
+      .hero {
+        padding: 0 20px 40px;
+      }
+    }
+
+    /* ── Cards ───────────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.25s;
+    }
+
+    .card:hover {
+      border-color: var(--teal-dark);
+    }
+
+    .card-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--slate-400);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      width: 16px;
+      height: 1px;
+      background: var(--teal);
+    }
+
+    /* ── Upload zone ─────────────────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--r-md);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--teal);
+      background: var(--teal-glass);
+    }
+
+    .upload-zone.drag-over .upload-icon {
+      transform: scale(1.1);
+    }
+
+    .upload-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 16px;
+      color: var(--teal);
+      transition: transform 0.2s;
+    }
+
+    .upload-title {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--slate-100);
+      margin-bottom: 6px;
+    }
+
+    .upload-sub {
+      font-size: 0.82rem;
+      color: var(--slate-400);
+    }
+
+    .upload-sub span {
+      color: var(--teal);
+      font-weight: 500;
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* ── Preview panel ───────────────────────────────────────────────── */
+    .preview-panel {
+      position: relative;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: var(--surface-2);
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-placeholder {
+      text-align: center;
+      color: var(--slate-400);
+      padding: 32px;
+    }
+
+    .preview-placeholder svg {
+      width: 40px;
+      height: 40px;
+      opacity: 0.3;
+      margin-bottom: 12px;
+    }
+
+    .preview-placeholder p {
+      font-size: 0.85rem;
+    }
+
+    .preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      border-radius: var(--r-md);
+    }
+
+    .preview-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: oklch(13% 0.012 220 / 0.85);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--slate-400);
+      backdrop-filter: blur(6px);
+      display: none;
+    }
+
+    /* ── File info ───────────────────────────────────────────────────── */
+    .file-info {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 12px 16px;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--slate-400);
+    }
+
+    .file-info.visible {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-info svg {
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      color: var(--slate-100);
+      font-weight: 500;
+    }
+
+    /* ── Confidence slider ───────────────────────────────────────────── */
+    .threshold-group {
+      margin-top: 20px;
+    }
+
+    .threshold-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--slate-400);
+      margin-bottom: 8px;
+    }
+
+    .threshold-val {
+      color: var(--teal);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--teal) var(--pct, 50%), var(--surface-2) 0);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px var(--teal-glow);
+      border: 2px solid var(--bg);
+    }
+
+    /* ── Buttons ─────────────────────────────────────────────────────── */
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 24px;
+      margin-top: 20px;
+      border: none;
+      border-radius: var(--r-sm);
+      background: linear-gradient(135deg, var(--teal-dark), oklch(42% 0.15 180));
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 16px var(--teal-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 24px var(--teal-glow);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Progress bar ────────────────────────────────────────────────── */
+    .progress-wrap {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .progress-wrap.visible {
+      display: block;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--slate-400);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal-dark), var(--teal));
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .progress-steps {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      transition: color 0.3s;
+    }
+
+    .step.active {
+      color: var(--slate-100);
+    }
+
+    .step.done {
+      color: var(--teal);
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .step.active .step-dot {
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+      animation: pulse 1s infinite;
+    }
+
+    .step.done .step-dot {
+      background: var(--teal);
+    }
+
+    /* ── Results panel ───────────────────────────────────────────────── */
+    .results-panel {
+      display: none;
+    }
+
+    .results-panel.visible {
+      display: block;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 16px;
+    }
+
+    .metric-card.accent {
+      border-color: var(--teal-dark);
+      background: oklch(50% 0.13 196 / 0.08);
+    }
+
+    .metric-val {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.1;
+    }
+
+    .metric-card.accent .metric-val {
+      color: var(--teal);
+    }
+
+    .metric-unit {
+      font-size: 0.75rem;
+      color: var(--slate-400);
+    }
+
+    .metric-name {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--slate-400);
+      margin-top: 4px;
+    }
+
+    /* ── Confidence distribution ─────────────────────────────────────── */
+    .conf-dist {
+      margin-top: 18px;
+    }
+
+    .conf-row {
+      margin-bottom: 10px;
+    }
+
+    .conf-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--slate-400);
+      margin-bottom: 4px;
+    }
+
+    .conf-head span:last-child {
+      color: var(--slate-100);
+      font-family: var(--font-mono);
+    }
+
+    .conf-bar-bg {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .conf-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1s ease;
+      width: 0;
+    }
+
+    .conf-bar-fill.high {
+      background: var(--teal);
+    }
+
+    .conf-bar-fill.medium {
+      background: oklch(72% 0.13 196);
+    }
+
+    .conf-bar-fill.low {
+      background: oklch(60% 0.10 196);
+    }
+
+    /* ── Result image ────────────────────────────────────────────────── */
+    .result-img-wrap {
+      position: relative;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      margin-top: 20px;
+      background: var(--surface-2);
+    }
+
+    .result-img {
+      width: 100%;
+      display: none;
+    }
+
+    .result-img.visible {
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--slate-400);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: oklch(72% 0.18 155 / 0.7);
+      border: 1px solid var(--teal);
+    }
+
+    /* ── Error toast ─────────────────────────────────────────────────── */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 999;
+      background: oklch(28% 0.08 25);
+      border: 1px solid oklch(50% 0.12 25);
+      color: oklch(85% 0.05 25);
+      padding: 14px 20px;
+      border-radius: var(--r-sm);
+      font-size: 0.85rem;
+      max-width: 360px;
+      animation: slideIn 0.25s ease;
+      box-shadow: 0 4px 24px oklch(0% 0 0 / 0.4);
+    }
+
+    .toast.visible {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 48px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    footer span {
+      color: var(--slate-400);
+    }
+
+    /* ── Loading spinner ─────────────────────────────────────────────── */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid oklch(100% 0 0 / 0.25);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .spinner.visible {
+      display: block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- ── Header ────────────────────────────────────────────────────── -->
+    <header>
+      <div class="brand">
+        <span class="brand-name">Alaiyathi</span>
+        <span class="brand-tag">In protecting our land</span>
+      </div>
+      <div class="header-right">
+        <strong>Center for AI</strong>
+        Rajalakshmi Institute of Technology
+      </div>
+    </header>
+
+    <!-- ── Hero ──────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-eyebrow">AI-Powered Mangrove Detection</div>
+      <h1>Mapping <em>mangroves</em> from<br />space, in minutes.</h1>
+      <p>
+        Alaiyathi analyses multispectral satellite imagery using a deep learning pipeline
+        to detect and quantify mangrove coverage tile by tile, at scale.
+        Upload a GeoTIFF scene and receive precise area metrics with a georeferenced detection map.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-value">256×256</div>
+          <div class="stat-label">patch size</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">9-band</div>
+          <div class="stat-label">spectral input</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">Gaussian</div>
+          <div class="stat-label">blend stitching</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" style="margin-bottom: 0;"></div>
+
+    <!-- ── Workspace ─────────────────────────────────────────────────── -->
+    <main class="workspace">
+
+      <!-- Left column — upload & controls -->
+      <div>
+        <div class="card">
+          <div class="card-title">Upload Satellite Scene</div>
+
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept=".tif,.tiff" />
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+            </svg>
+            <div class="upload-title">Drop your GeoTIFF here</div>
+            <div class="upload-sub">or <span>browse files</span> — accepts .tif / .tiff</div>
+          </div>
+
+          <div class="file-info" id="file-info">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            <span><span class="file-name" id="file-name-display">—</span> · <span id="file-size-display">—</span></span>
+          </div>
+
+          <div class="threshold-group">
+            <div class="threshold-label">
+              <span>Confidence Threshold</span>
+              <span class="threshold-val" id="threshold-display">0.50</span>
+            </div>
+            <input type="range" id="threshold" min="0" max="100" value="50" />
+          </div>
+
+          <button class="btn-primary" id="predict-btn" disabled>
+            <div class="spinner" id="btn-spinner"></div>
+            <svg id="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span id="btn-label">Process Scene</span>
+          </button>
+
+          <!-- Progress -->
+          <div class="progress-wrap" id="progress-wrap">
+            <div class="progress-label">
+              <span id="progress-text">Uploading…</span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progress-bar"></div>
+            </div>
+            <div class="progress-steps">
+              <div class="step" id="step-upload">
+                <div class="step-dot"></div>Uploading scene to server
+              </div>
+              <div class="step" id="step-normalize">
+                <div class="step-dot"></div>Band normalisation & index computation
+              </div>
+              <div class="step" id="step-tile">
+                <div class="step-dot"></div>Sliding window tiling (256×256)
+              </div>
+              <div class="step" id="step-infer">
+                <div class="step-dot"></div>Running model inference on patches
+              </div>
+              <div class="step" id="step-stitch">
+                <div class="step-dot"></div>Gaussian-blend stitching & metrics
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About card -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-title">How it works</div>
+          <div style="font-size:0.85rem; color:var(--slate-400); line-height:1.8;">
+            <p>The pipeline reads your GeoTIFF, applies a 2%–98% percentile stretch per spectral band,
+              computes NDVI and NDWI vegetation indices, then slides a 256×256 window across the scene
+              with 50% overlap. The trained CNN scores each patch; adjacent patches are blended via
+              Gaussian weighting to eliminate seam artefacts. The final confidence map is thresholded
+              into a binary mangrove mask and area metrics are computed using the scene's native
+              geospatial projection.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column — preview & results -->
+      <div>
+        <div class="card">
+          <div class="card-title">Scene Preview</div>
+          <div class="preview-panel" id="preview-panel">
+            <div class="preview-placeholder" id="preview-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <p>True-colour preview will<br />appear here after upload</p>
+            </div>
+            <img class="preview-img" id="preview-img" alt="Satellite scene preview" />
+            <div class="preview-badge" id="preview-badge">True-colour composite</div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-panel card" id="results-panel" style="margin-top: 20px;">
+          <div class="card-title">Detection Results</div>
+
+          <div class="metric-grid">
+            <div class="metric-card accent">
+              <div class="metric-val" id="m-mangrove">—</div>
+              <div class="metric-unit">hectares</div>
+              <div class="metric-name">Mangrove Area</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val" id="m-total">—</div>
+              <div class="metric-unit">hectares</div>
+              <div class="metric-name">Total Scene Area</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val" id="m-pct">—</div>
+              <div class="metric-unit">percent</div>
+              <div class="metric-name">Coverage</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val" id="m-conf">—</div>
+              <div class="metric-unit">avg confidence</div>
+              <div class="metric-name">Model Certainty</div>
+            </div>
+          </div>
+
+          <div class="conf-dist">
+            <div class="card-title" style="margin-bottom:12px;">Confidence Distribution</div>
+            <div class="conf-row">
+              <div class="conf-head">
+                <span>High ≥ 80%</span>
+                <span id="cd-high">—</span>
+              </div>
+              <div class="conf-bar-bg">
+                <div class="conf-bar-fill high" id="cb-high"></div>
+              </div>
+            </div>
+            <div class="conf-row">
+              <div class="conf-head">
+                <span>Medium 60–80%</span>
+                <span id="cd-med">—</span>
+              </div>
+              <div class="conf-bar-bg">
+                <div class="conf-bar-fill medium" id="cb-med"></div>
+              </div>
+            </div>
+            <div class="conf-row">
+              <div class="conf-head">
+                <span>Low 50–60%</span>
+                <span id="cd-low">—</span>
+              </div>
+              <div class="conf-bar-bg">
+                <div class="conf-bar-fill low" id="cb-low"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-img-wrap">
+            <img class="result-img" id="result-img" alt="Mangrove detection overlay" />
+          </div>
+          <div class="legend">
+            <div class="legend-swatch"></div>
+            <span>Detected mangrove coverage</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ── Footer ────────────────────────────────────────────────────── -->
+    <footer>
+      <span>Alaiyathi</span> ·Center for AI · Rajalakshmi Institute of Technology ·
+      Mangrove Detection Platform v2.0
+    </footer>
+
+  </div><!-- .page -->
+
+  <!-- ── Error toast ────────────────────────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = 'http://127.0.0.1:8000';
+
+    /* ── DOM refs ─────────────────────────────────────────────────── */
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileInfo = document.getElementById('file-info');
+    const fileNameDisp = document.getElementById('file-name-display');
+    const fileSizeDisp = document.getElementById('file-size-display');
+    const previewImg = document.getElementById('preview-img');
+    const previewPlc = document.getElementById('preview-placeholder');
+    const previewBadge = document.getElementById('preview-badge');
+    const predictBtn = document.getElementById('predict-btn');
+    const btnLabel = document.getElementById('btn-label');
+    const btnIcon = document.getElementById('btn-icon');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const progressWrap = document.getElementById('progress-wrap');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const progressPct = document.getElementById('progress-pct');
+    const resultsPanel = document.getElementById('results-panel');
+    const resultImg = document.getElementById('result-img');
+    const toast = document.getElementById('toast');
+    const threshInput = document.getElementById('threshold');
+    const threshDisp = document.getElementById('threshold-display');
+
+    const steps = {
+      upload: document.getElementById('step-upload'),
+      normalize: document.getElementById('step-normalize'),
+      tile: document.getElementById('step-tile'),
+      infer: document.getElementById('step-infer'),
+      stitch: document.getElementById('step-stitch'),
+    };
+
+    let selectedFile = null;
+
+    /* ── Threshold slider ─────────────────────────────────────────── */
+    function updateSlider() {
+      const v = threshInput.value;
+      threshDisp.textContent = (v / 100).toFixed(2);
+      threshInput.style.setProperty('--pct', v + '%');
+    }
+    threshInput.addEventListener('input', updateSlider);
+    updateSlider();
+
+    /* ── Drag & drop ──────────────────────────────────────────────── */
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      const f = e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+
+    fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+    /* ── File handling ────────────────────────────────────────────── */
+    function handleFile(file) {
+      if (!file.name.match(/\.tiff?$/i)) { showToast('Only .tif / .tiff files are supported.'); return; }
+
+      selectedFile = file;
+      fileNameDisp.textContent = file.name;
+      fileSizeDisp.textContent = formatBytes(file.size);
+      fileInfo.classList.add('visible');
+      predictBtn.disabled = false;
+
+      // Fetch preview
+      requestPreview(file);
+    }
+
+    async function requestPreview(file) {
+      previewPlc.style.opacity = '0.3';
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch(`${API}/api/preview`, { method: 'POST', body: fd });
+        if (!res.ok) throw new Error(await res.text());
+        const { preview_b64 } = await res.json();
+        previewImg.src = `data:image/jpeg;base64,${preview_b64}`;
+        previewImg.style.display = 'block';
+        previewPlc.style.display = 'none';
+        previewBadge.style.display = 'block';
+      } catch (e) {
+        previewPlc.style.opacity = '1';
+        // Non-fatal: preview failed, user can still run inference
+        console.warn('Preview unavailable:', e.message);
+      }
+    }
+
+    /* ── Run inference ────────────────────────────────────────────── */
+    predictBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      setRunning(true);
+      progressWrap.classList.add('visible');
+      resultsPanel.classList.remove('visible');
+
+      try {
+        // Simulate step progression alongside the actual request
+        const stepKeys = Object.keys(steps);
+        let stepIdx = 0;
+        const pcts = [10, 28, 48, 82, 96];
+
+        setStep(stepKeys[stepIdx], 'active');
+        setProgress(5, 'Uploading to server…');
+
+        // Animate steps while waiting
+        const stepTimer = setInterval(() => {
+          if (stepIdx < stepKeys.length - 1) {
+            setStep(stepKeys[stepIdx], 'done');
+            stepIdx++;
+            setStep(stepKeys[stepIdx], 'active');
+            setProgress(pcts[stepIdx], progressMessages[stepIdx]);
+          }
+        }, 1800);
+
+        const fd = new FormData();
+        fd.append('file', selectedFile);
+        const threshold = (threshInput.value / 100).toFixed(2);
+
+        const res = await fetch(`${API}/api/predict?confidence_threshold=${threshold}`, {
+          method: 'POST', body: fd
+        });
+
+        clearInterval(stepTimer);
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: res.statusText }));
+          throw new Error(err.detail || 'Inference failed.');
+        }
+
+        const data = await res.json();
+
+        // Mark all steps done
+        stepKeys.forEach(k => setStep(k, 'done'));
+        setProgress(100, 'Complete');
+
+        await sleep(500);
+        displayResults(data);
+
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setRunning(false);
+        await sleep(800);
+        progressWrap.classList.remove('visible');
+        resetSteps();
+      }
+    });
+
+    const progressMessages = [
+      'Uploading to server…',
+      'Normalising spectral bands…',
+      'Tiling into 256×256 patches…',
+      'Running model inference…',
+      'Stitching prediction map…',
+    ];
+
+    /* ── Display results ──────────────────────────────────────────── */
+    function displayResults(data) {
+      const m = data.metrics;
+
+      document.getElementById('m-mangrove').textContent = fmt(m.mangrove_area_ha, 1);
+      document.getElementById('m-total').textContent = fmt(m.total_area_ha, 1);
+      document.getElementById('m-pct').textContent = fmt(m.mangrove_percentage, 2) + '%';
+      document.getElementById('m-conf').textContent = fmt(m.average_confidence * 100, 1) + '%';
+
+      const total = m.high_confidence_pixels + m.medium_confidence_pixels + m.low_confidence_pixels || 1;
+      const hp = (m.high_confidence_pixels / total * 100).toFixed(1);
+      const mp = (m.medium_confidence_pixels / total * 100).toFixed(1);
+      const lp = (m.low_confidence_pixels / total * 100).toFixed(1);
+
+      document.getElementById('cd-high').textContent = m.high_confidence_pixels.toLocaleString() + ' px';
+      document.getElementById('cd-med').textContent = m.medium_confidence_pixels.toLocaleString() + ' px';
+      document.getElementById('cd-low').textContent = m.low_confidence_pixels.toLocaleString() + ' px';
+
+      // Animate bars after a tick
+      setTimeout(() => {
+        document.getElementById('cb-high').style.width = hp + '%';
+        document.getElementById('cb-med').style.width = mp + '%';
+        document.getElementById('cb-low').style.width = lp + '%';
+      }, 100);
+
+      // Visualisation overlay image
+      if (data.visualization) {
+        resultImg.src = `data:image/jpeg;base64,${data.visualization}`;
+        resultImg.classList.add('visible');
+      }
+
+      resultsPanel.classList.add('visible');
+      resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /* ── Helpers ──────────────────────────────────────────────────── */
+    function setRunning(on) {
+      predictBtn.disabled = on;
+      btnSpinner.classList.toggle('visible', on);
+      btnIcon.style.display = on ? 'none' : '';
+      btnLabel.textContent = on ? 'Processing…' : 'Process Scene';
+    }
+
+    function setStep(key, state) {
+      const el = steps[key];
+      el.className = 'step ' + state;
+    }
+
+    function resetSteps() {
+      Object.values(steps).forEach(el => el.className = 'step');
+    }
+
+    function setProgress(pct, text) {
+      progressBar.style.width = pct + '%';
+      progressText.textContent = text;
+      progressPct.textContent = pct + '%';
+    }
+
+    function showToast(msg) {
+      toast.textContent = '⚠ ' + msg;
+      toast.classList.add('visible');
+      setTimeout(() => toast.classList.remove('visible'), 5000);
+    }
+
+    function fmt(n, dec) {
+      return typeof n === 'number' ? n.toFixed(dec) : '—';
+    }
+
+    function formatBytes(b) {
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      return (b / 1024 / 1024).toFixed(2) + ' MB';
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  </script>
+</body>
+
+</html>
